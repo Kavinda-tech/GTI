@@ -10,6 +10,7 @@ import buildRoutes from "./routes/buildRoutes.js";
 import buildTemplateRoutes from "./routes/buildTemplateRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
+import facebookRoutes from "./routes/facebookRoutes.js";
 import offerRoutes from "./routes/offerRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
@@ -47,7 +48,7 @@ app.use(helmet({
       "base-uri": ["'self'"],
       "connect-src": ["'self'", "https://gticomputers-production.up.railway.app", "https://www.payhere.lk", "https://sandbox.payhere.lk", "https://accounts.google.com"],
       "font-src": ["'self'", "https://fonts.gstatic.com", "data:"],
-      "frame-src": ["'self'", "https://www.payhere.lk", "https://sandbox.payhere.lk", "https://accounts.google.com"],
+      "frame-src": ["'self'", "https://www.payhere.lk", "https://sandbox.payhere.lk", "https://accounts.google.com", "https://www.facebook.com", "https://web.facebook.com"],
       "img-src": ["'self'", "data:", "blob:", "https:"],
       "script-src": ["'self'", "'unsafe-inline'", "https://www.payhere.lk", "https://sandbox.payhere.lk", "https://accounts.google.com", "https://apis.google.com"],
       "script-src-attr": ["'none'"],
@@ -107,6 +108,7 @@ app.get("/api/health", (_req, res) => {
 });
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/facebook", facebookRoutes);
 app.use("/api/build-templates", buildTemplateRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/products", productRoutes);

@@ -1,5 +1,7 @@
 import asyncHandler from "express-async-handler";
 import Setting from "../models/Setting.js";
+import { DEFAULT_FACEBOOK_POST_URLS } from "../data/facebookPosts.js";
+import { normalizeFacebookPostUrls } from "../utils/facebookPostUrl.js";
 
 const normalizeHeroSlides = (value) => {
   if (!Array.isArray(value)) return undefined;
@@ -15,7 +17,7 @@ const normalizeHeroSlides = (value) => {
 
 const normalizeFacebookPageUrl = (value) => {
   const raw = String(value || "").trim();
-  if (!raw) return "https://www.facebook.com/gticomputers";
+  if (!raw) return "https://www.facebook.com/Gticomputers1t";
   try {
     const url = new URL(raw);
     if (!/^https?:$/.test(url.protocol)) return null;
@@ -39,17 +41,22 @@ export const getSettings = asyncHandler(async (req, res) => {
       categoryCosts: {},
       productCosts: {},
       heroSlides: [],
-      facebookPageUrl: "https://www.facebook.com/gticomputers"
+      facebookPageUrl: "https://www.facebook.com/Gticomputers1t",
+      facebookPostUrls: [...DEFAULT_FACEBOOK_POST_URLS]
     });
   }
-  res.json(settings);
+  const payload = settings.toObject();
+  if (!Array.isArray(payload.facebookPostUrls) || payload.facebookPostUrls.length === 0) {
+    payload.facebookPostUrls = [...DEFAULT_FACEBOOK_POST_URLS];
+  }
+  res.json(payload);
 });
 
 // @desc    Update settings
 // @route   PUT /api/settings
 // @access  Private/Admin
 export const updateSettings = asyncHandler(async (req, res) => {
-  const { shippingFee, freeShippingThreshold, websiteShippingCost, proformaShippingCost, categoryCosts, productCosts, heroSlides, facebookPageUrl } = req.body;
+  const { shippingFee, freeShippingThreshold, websiteShippingCost, proformaShippingCost, categoryCosts, productCosts, heroSlides, facebookPageUrl, facebookPostUrls } = req.body;
 
   if (
     shippingFee === undefined &&
@@ -59,7 +66,8 @@ export const updateSettings = asyncHandler(async (req, res) => {
     categoryCosts === undefined &&
     productCosts === undefined &&
     heroSlides === undefined &&
-    facebookPageUrl === undefined
+    facebookPageUrl === undefined &&
+    facebookPostUrls === undefined
   ) {
     res.status(400);
     throw new Error("Please provide at least one setting to update");
@@ -84,6 +92,14 @@ export const updateSettings = asyncHandler(async (req, res) => {
       throw new Error("Facebook page URL must be a valid http(s) URL");
     }
     settings.facebookPageUrl = normalized;
+  }
+  if (facebookPostUrls !== undefined) {
+    const normalized = normalizeFacebookPostUrls(facebookPostUrls);
+    if (normalized === null) {
+      res.status(400);
+      throw new Error("Facebook post URLs must be public Facebook post, reel, or video links");
+    }
+    settings.facebookPostUrls = normalized;
   }
 
   const updatedSettings = await settings.save();

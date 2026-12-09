@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { DEFAULT_FACEBOOK_POST_URLS } from "../data/facebookPosts.js";
 
 const settingSchema = new mongoose.Schema(
   {
@@ -52,7 +53,11 @@ const settingSchema = new mongoose.Schema(
     },
     facebookPageUrl: {
       type: String,
-      default: "https://www.facebook.com/gticomputers"
+      default: "https://www.facebook.com/Gticomputers1t"
+    },
+    facebookPostUrls: {
+      type: [String],
+      default: () => [...DEFAULT_FACEBOOK_POST_URLS]
     }
   },
   { timestamps: true }
